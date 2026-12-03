@@ -1,7 +1,8 @@
-"""Module 5: Flask interface for the US-02 / US-03 slice.
+"""Module 5 extension: practice through the whole set, one problem at a time.
 
 This file only reads the form, calls the dataman library, and shows the result.
-The two-attempt rule, the input rule, and the counts live in dataman/logic.py.
+The two-attempt rule, the input rule, which problems are unfinished, and the
+counts all live in dataman/logic.py.
 Run:  python -m flask --app app run --debug --host=0.0.0.0
 """
 from flask import Flask, flash, redirect, render_template, request, url_for
@@ -15,28 +16,39 @@ app.secret_key = "dev-only-change-me"   # signs flash messages; not a real secre
 
 STORE = JsonFileStore()                 # one store for the whole program, made once
 SESSION = "maya-1"
-PROBLEM = next(p for p in logic.problems(STORE) if p.id == "P1")
+
+
+def find_problem(problem_id):
+    return next((p for p in logic.problems(STORE) if p.id == problem_id), None)
 
 
 @app.route("/", methods=["GET"])
 def index():
-    session = PracticeSession(STORE, SESSION, PROBLEM)
-    return render_template("index.html", problem=PROBLEM,
-                           try_number=session.next_try(),
-                           finished=session.is_finished(),
-                           score=logic.score(STORE, SESSION))
+    remaining = logic.unfinished(STORE, SESSION)
+    score = logic.score(STORE, SESSION)
+    if not remaining:
+        return render_template("index.html", problem=None, try_number=None,
+                               score=score)
+    problem = remaining[0]
+    session = PracticeSession(STORE, SESSION, problem)
+    return render_template("index.html", problem=problem,
+                           try_number=session.next_try(), score=score)
 
 
 @app.route("/answer", methods=["POST"])
 def answer():
-    session = PracticeSession(STORE, SESSION, PROBLEM)
+    problem = find_problem(request.form.get("problem_id", ""))
+    if problem is None:
+        flash("That problem does not exist.")
+        return redirect(url_for("index"))
+    session = PracticeSession(STORE, SESSION, problem)
     try:
         value = logic.parse_answer(request.form.get("answer", ""))
         out = session.submit(value)
     except InvalidAnswer as err:
         flash(str(err))
     except AttemptsExhausted:
-        flash("This problem is finished.")
+        flash("That problem is already finished.")
     else:
         if out.status == "correct":
             flash("Correct.")

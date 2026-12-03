@@ -8,22 +8,23 @@
 <body>
   <main>
     <h1>DataMan Answer Checker</h1>
-    <p><strong>Problem:</strong> {{ problem.prompt }}</p>
     <p><strong>Correct:</strong> {{ score.correct }} &nbsp; <strong>Attempted:</strong> {{ score.attempted }}</p>
 
     {% for message in get_flashed_messages() %}
       <p><strong>Result:</strong> {{ message }}</p>
     {% endfor %}
 
-    {% if finished %}
-      <p>This problem is finished.</p>
-    {% else %}
+    {% if problem %}
+      <p><strong>Problem:</strong> {{ problem.prompt }}</p>
       <p><strong>Try:</strong> {{ try_number }} of 2</p>
       <form method="post" action="{{ url_for('answer') }}">
+        <input type="hidden" name="problem_id" value="{{ problem.id }}">
         <label for="answer">Your answer</label>
         <input id="answer" name="answer" inputmode="numeric" required>
         <button type="submit">Check answer</button>
       </form>
+    {% else %}
+      <p>All problems are finished.</p>
     {% endif %}
   </main>
 </body>
