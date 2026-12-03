@@ -24,7 +24,8 @@
         <button type="submit">Check answer</button>
       </form>
     {% else %}
-      <p>All problems are finished.</p>
+      <h2>All problems finished</h2>
+      <p><strong>Final score:</strong> {{ score.correct }} right out of {{ score.attempted }} tried.</p>
     {% endif %}
   </main>
 </body>
