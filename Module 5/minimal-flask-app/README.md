@@ -32,6 +32,7 @@ Controlled test:
 5. Run the same behavior again and inspect what changed.
 
 This starter is instructional scaffolding, not the final DataMan architecture. The in-memory store is intentionally temporary so you can see the data/state boundary before introducing a database.
+This version implements Answer Checker at the / URL.
 
 
 ## Decision records
